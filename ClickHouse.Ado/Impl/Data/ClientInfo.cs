@@ -36,31 +36,31 @@ internal class ClientInfo {
     public string QuotaKey { get; set; }
 
     internal async Task Write(ProtocolFormatter formatter, string clientName, CancellationToken cToken) {
-        await formatter.WriteByte((byte)QueryKind, cToken);
+        await formatter.WriteByte((byte)QueryKind, cToken).ConfigureAwait(false);
         if (QueryKind == QueryKind.None) return;
-        await formatter.WriteString(InitialUser, cToken);
-        await formatter.WriteString(InitialQueryId, cToken);
-        await formatter.WriteString(InitialAddress?.ToString(), cToken);
-        await formatter.WriteByte((byte)Interface, cToken);
+        await formatter.WriteString(InitialUser, cToken).ConfigureAwait(false);
+        await formatter.WriteString(InitialQueryId, cToken).ConfigureAwait(false);
+        await formatter.WriteString(InitialAddress?.ToString(), cToken).ConfigureAwait(false);
+        await formatter.WriteByte((byte)Interface, cToken).ConfigureAwait(false);
         switch (Interface) {
             case Interface.Tcp:
-                await formatter.WriteString(OsUser, cToken);
-                await formatter.WriteString(ClientHostname, cToken);
-                await formatter.WriteString(string.IsNullOrWhiteSpace(clientName) ? ClientName : clientName, cToken);
-                await formatter.WriteUInt(ClientVersionMajor, cToken);
-                await formatter.WriteUInt(ClientVersionMinor, cToken);
-                await formatter.WriteUInt(ClientRevision, cToken);
+                await formatter.WriteString(OsUser, cToken).ConfigureAwait(false);
+                await formatter.WriteString(ClientHostname, cToken).ConfigureAwait(false);
+                await formatter.WriteString(string.IsNullOrWhiteSpace(clientName) ? ClientName : clientName, cToken).ConfigureAwait(false);
+                await formatter.WriteUInt(ClientVersionMajor, cToken).ConfigureAwait(false);
+                await formatter.WriteUInt(ClientVersionMinor, cToken).ConfigureAwait(false);
+                await formatter.WriteUInt(ClientRevision, cToken).ConfigureAwait(false);
                 break;
             case Interface.Http:
-                await formatter.WriteByte((byte)HttpMethod, cToken);
-                await formatter.WriteString(HttpUserAgent, cToken);
+                await formatter.WriteByte((byte)HttpMethod, cToken).ConfigureAwait(false);
+                await formatter.WriteString(HttpUserAgent, cToken).ConfigureAwait(false);
                 break;
         }
 
         if (formatter.ServerInfo.Build > ProtocolCaps.DbmsMinRevisionWithQuotaKeyInClientInfo)
-            await formatter.WriteString(QuotaKey, cToken);
+            await formatter.WriteString(QuotaKey, cToken).ConfigureAwait(false);
         if (formatter.ServerInfo.Build > ProtocolCaps.DbmsMinRevisionWithServerVersionPatch)
-            await formatter.WriteUInt(ClientRevision, cToken);
+            await formatter.WriteUInt(ClientRevision, cToken).ConfigureAwait(false);
     }
 
     public void PopulateEnvironment() => ClientHostname = Environment.MachineName;

@@ -26,7 +26,7 @@ internal class Ipv6ColumnType : ColumnType {
         var itemSize = 16;
         var xdata = new IPAddress[rows];
         for (var i = 0; i < rows; i++) {
-            var bytes = await formatter.ReadBytes(itemSize, -1, cToken);
+            var bytes = await formatter.ReadBytes(itemSize, -1, cToken).ConfigureAwait(false);
             xdata[i] = new IPAddress(bytes);
         }
 
@@ -51,7 +51,7 @@ internal class Ipv6ColumnType : ColumnType {
         foreach (var d in Data) {
             var ipBytes = d.GetAddressBytes();
             Debug.Assert(ipBytes.Length == 16);
-            await formatter.WriteBytes(ipBytes, cToken);
+            await formatter.WriteBytes(ipBytes, cToken).ConfigureAwait(false);
         }
     }
 

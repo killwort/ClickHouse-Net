@@ -21,7 +21,7 @@ internal class FixedStringColumnType : ColumnType {
 
     internal override async Task Read(ProtocolFormatter formatter, int rows, CancellationToken cToken) {
         Data = new string[rows];
-        var bytes = await formatter.ReadBytes((int)(rows * Length), -1, cToken);
+        var bytes = await formatter.ReadBytes((int)(rows * Length), -1, cToken).ConfigureAwait(false);
         for (var i = 0; i < rows; i++)
             Data[i] = Encoding.UTF8.GetString(bytes, (int)(i * Length), (int)Length);
     }
@@ -34,10 +34,10 @@ internal class FixedStringColumnType : ColumnType {
             var bytes = Encoding.UTF8.GetBytes(d ?? string.Empty);
             var left = Length - bytes.Length;
             if (left <= 0) {
-                await formatter.WriteBytes(bytes.Take((int)Length).ToArray(), cToken);
+                await formatter.WriteBytes(bytes.Take((int)Length).ToArray(), cToken).ConfigureAwait(false);
             } else {
-                await formatter.WriteBytes(bytes, cToken);
-                await formatter.WriteBytes(new byte[left], cToken);
+                await formatter.WriteBytes(bytes, cToken).ConfigureAwait(false);
+                await formatter.WriteBytes(new byte[left], cToken).ConfigureAwait(false);
             }
         }
     }

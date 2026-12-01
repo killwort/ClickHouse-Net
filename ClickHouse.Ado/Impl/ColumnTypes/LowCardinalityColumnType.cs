@@ -23,36 +23,36 @@ internal class LowCardinalityColumnType : ColumnType {
     public override async Task Write(ProtocolFormatter formatter, int rows, CancellationToken cToken) {
         // This is rather naive implementation of writing - without any deduplication, however who cares?
         // Clickhouse server will re-deduplicate inserted values anyway.
-        await formatter.WriteBytes(BitConverter.GetBytes(1L), cToken);
-        await formatter.WriteBytes(BitConverter.GetBytes(1538L), cToken);
-        await formatter.WriteBytes(BitConverter.GetBytes((long)rows), cToken);
+        await formatter.WriteBytes(BitConverter.GetBytes(1L), cToken).ConfigureAwait(false);
+        await formatter.WriteBytes(BitConverter.GetBytes(1538L), cToken).ConfigureAwait(false);
+        await formatter.WriteBytes(BitConverter.GetBytes((long)rows), cToken).ConfigureAwait(false);
         if (InnerType is NullableColumnType nct)
-            await nct.WriteOnlyInner(formatter, rows, cToken);
+            await nct.WriteOnlyInner(formatter, rows, cToken).ConfigureAwait(false);
         else
-            await InnerType.Write(formatter, rows, cToken);
-        await formatter.WriteBytes(BitConverter.GetBytes((long)rows), cToken);
+            await InnerType.Write(formatter, rows, cToken).ConfigureAwait(false);
+        await formatter.WriteBytes(BitConverter.GetBytes((long)rows), cToken).ConfigureAwait(false);
         for (var i = 0; i < rows; i++)
-            await formatter.WriteBytes(BitConverter.GetBytes(i), cToken);
+            await formatter.WriteBytes(BitConverter.GetBytes(i), cToken).ConfigureAwait(false);
     }
 
     internal override async Task Read(ProtocolFormatter formatter, int rows, CancellationToken cToken) {
-        var version = BitConverter.ToInt64(await formatter.ReadBytes(8, -1, cToken), 0);
+        var version = BitConverter.ToInt64(await formatter.ReadBytes(8, -1, cToken).ConfigureAwait(false), 0);
         if (version != 1)
             throw new NotSupportedException("Invalid LowCardinality dictionary version");
-        var keyLength = BitConverter.ToInt64(await formatter.ReadBytes(8, -1, cToken), 0);
+        var keyLength = BitConverter.ToInt64(await formatter.ReadBytes(8, -1, cToken).ConfigureAwait(false), 0);
         _keySize = 1 << (byte)(keyLength & 0xff);
         if (_keySize < 0 || _keySize > 4) //LowCardinality with >4e9 keys? WTF???
             throw new NotSupportedException("Invalid LowCardinality key size");
         if (((keyLength >> 8) & 0xff) != 6)
             throw new NotSupportedException("Invalid LowCardinality key flags");
-        var keyCount = BitConverter.ToInt64(await formatter.ReadBytes(8, -1, cToken), 0);
+        var keyCount = BitConverter.ToInt64(await formatter.ReadBytes(8, -1, cToken).ConfigureAwait(false), 0);
         if (InnerType is NullableColumnType nct)
-            await nct.ReadOnlyInner(formatter, (int)keyCount, cToken);
+            await nct.ReadOnlyInner(formatter, (int)keyCount, cToken).ConfigureAwait(false);
         else
-            await InnerType.Read(formatter, (int)keyCount, cToken);
-        var valueCount = BitConverter.ToInt64(await formatter.ReadBytes(8, -1, cToken), 0);
+            await InnerType.Read(formatter, (int)keyCount, cToken).ConfigureAwait(false);
+        var valueCount = BitConverter.ToInt64(await formatter.ReadBytes(8, -1, cToken).ConfigureAwait(false), 0);
         Indices = new int[rows];
-        for (var i = 0; i < rows; i++) Indices[i] = BitConverter.ToInt32(await formatter.ReadBytes(_keySize, 4, cToken), 0);
+        for (var i = 0; i < rows; i++) Indices[i] = BitConverter.ToInt32(await formatter.ReadBytes(_keySize, 4, cToken).ConfigureAwait(false), 0);
     }
 
     public override void ValueFromConst(Parser.ValueType val) {

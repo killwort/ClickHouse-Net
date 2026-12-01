@@ -27,14 +27,14 @@ internal class TupleColumnType : ColumnType {
 
     internal override async Task Read(ProtocolFormatter formatter, int rows, CancellationToken cToken) {
         foreach (var column in Columns)
-            await column.Read(formatter, rows, cToken);
+            await column.Read(formatter, rows, cToken).ConfigureAwait(false);
     }
 
     public override string AsClickHouseType(ClickHouseTypeUsageIntent usageIntent) => $"Tuple({string.Join(",", Columns.Select(x => x.AsClickHouseType(usageIntent)))})";
 
     public override async Task Write(ProtocolFormatter formatter, int rows, CancellationToken cToken) {
         Debug.Assert(Rows == rows, "Row count mismatch!");
-        foreach (var column in Columns) await column.Write(formatter, rows, cToken);
+        foreach (var column in Columns) await column.Write(formatter, rows, cToken).ConfigureAwait(false);
     }
 
     public override void ValueFromConst(Parser.ValueType val) => throw new NotSupportedException();

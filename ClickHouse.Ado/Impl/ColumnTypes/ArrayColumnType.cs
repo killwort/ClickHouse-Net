@@ -26,11 +26,11 @@ internal class ArrayColumnType : ColumnType {
     internal override Type CLRType => InnerType.CLRType.MakeArrayType();
 
     internal override async Task Read(ProtocolFormatter formatter, int rows, CancellationToken cToken) {
-        await Offsets.Read(formatter, rows, cToken);
+        await Offsets.Read(formatter, rows, cToken).ConfigureAwait(false);
         _outerRows = rows;
         var totalRows = Offsets.Data.Last();
         if (totalRows == 0) return;
-        await InnerType.Read(formatter, (int)totalRows, cToken);
+        await InnerType.Read(formatter, (int)totalRows, cToken).ConfigureAwait(false);
     }
 
     public override void ValueFromConst(Parser.ValueType val) {
@@ -50,9 +50,9 @@ internal class ArrayColumnType : ColumnType {
     public override string AsClickHouseType(ClickHouseTypeUsageIntent usageIntent) => $"Array({InnerType.AsClickHouseType(usageIntent)})";
 
     public override async Task Write(ProtocolFormatter formatter, int rows, CancellationToken cToken) {
-        await Offsets.Write(formatter, rows, cToken);
+        await Offsets.Write(formatter, rows, cToken).ConfigureAwait(false);
         var totalRows = rows == 0 ? 0 : Offsets.Data.Last();
-        await InnerType.Write(formatter, (int)totalRows, cToken);
+        await InnerType.Write(formatter, (int)totalRows, cToken).ConfigureAwait(false);
     }
 
     public override void ValueFromParam(ClickHouseParameter parameter) {

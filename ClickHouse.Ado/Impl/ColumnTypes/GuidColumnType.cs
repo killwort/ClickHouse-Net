@@ -49,7 +49,7 @@ internal class GuidColumnType : ColumnType {
         var xdata = new Guid[rows];
         var guidSwappedBytes = new byte[itemSize];
         for (var i = 0; i < rows; i++) {
-            var guidBytes = await formatter.ReadBytes(itemSize, -1, cToken);
+            var guidBytes = await formatter.ReadBytes(itemSize, -1, cToken).ConfigureAwait(false);
             for (var b = 0; b < itemSize; b++)
                 guidSwappedBytes[b] = guidBytes[SwapTable[b]];
             xdata[i] = new Guid(guidSwappedBytes);
@@ -75,11 +75,11 @@ internal class GuidColumnType : ColumnType {
     public override async Task Write(ProtocolFormatter formatter, int rows, CancellationToken cToken) {
         foreach (var d in Data) {
             var guidBytes = d.ToByteArray();
-            await formatter.WriteBytes(guidBytes, 6, 2, cToken);
-            await formatter.WriteBytes(guidBytes, 4, 2, cToken);
-            await formatter.WriteBytes(guidBytes, 0, 4, cToken);
+            await formatter.WriteBytes(guidBytes, 6, 2, cToken).ConfigureAwait(false);
+            await formatter.WriteBytes(guidBytes, 4, 2, cToken).ConfigureAwait(false);
+            await formatter.WriteBytes(guidBytes, 0, 4, cToken).ConfigureAwait(false);
             for (var b = 15; b >= 8; b--)
-                await formatter.WriteByte(guidBytes[b], cToken);
+                await formatter.WriteByte(guidBytes[b], cToken).ConfigureAwait(false);
         }
     }
 

@@ -97,7 +97,7 @@ public class ClickHouseCommand : DbCommand, IDbCommand {
     protected override async Task<DbDataReader> ExecuteDbDataReaderAsync(CommandBehavior behavior, CancellationToken cToken) {
         //For the weird folks who change Connection in between of Execute and actual reading the result.
         var tempConnection = (ClickHouseConnection)DbConnection;
-        await Execute(false, tempConnection, cToken);
+        await Execute(false, tempConnection, cToken).ConfigureAwait(false);
         try
         {
             return new ClickHouseDataReader(tempConnection, behavior);
@@ -111,18 +111,18 @@ public class ClickHouseCommand : DbCommand, IDbCommand {
 
     /// <inheritdoc />
     public override async Task<int> ExecuteNonQueryAsync(CancellationToken cToken) {
-        await Execute(true, (ClickHouseConnection)DbConnection, cToken);
+        await Execute(true, (ClickHouseConnection)DbConnection, cToken).ConfigureAwait(false);
         return 0;
     }
 
     /// <inheritdoc />
     public override async Task<object> ExecuteScalarAsync(CancellationToken cToken) {
         object result = null;
-        using (var reader = await ExecuteDbDataReaderAsync(CommandBehavior.Default, cToken)) {
+        using (var reader = await ExecuteDbDataReaderAsync(CommandBehavior.Default, cToken).ConfigureAwait(false)) {
             do {
-                if (!await reader.ReadAsync(cToken)) continue;
+                if (!await reader.ReadAsync(cToken).ConfigureAwait(false)) continue;
                 result = reader.GetValue(0);
-            } while (await reader.NextResultAsync(cToken));
+            } while (await reader.NextResultAsync(cToken).ConfigureAwait(false));
         }
 
         return result;
@@ -131,7 +131,7 @@ public class ClickHouseCommand : DbCommand, IDbCommand {
     private async Task Execute(bool readResponse, ClickHouseConnection connection, CancellationToken cToken) {
         if (CommandTimeout > 0)
             cToken = CancellationTokenSource.CreateLinkedTokenSource(cToken, new CancellationTokenSource(TimeSpan.FromSeconds(CommandTimeout)).Token).Token;
-        await connection.DialogueLock.WaitAsync(cToken);
+        await connection.DialogueLock.WaitAsync(cToken).ConfigureAwait(false);
         try
         {
             if (connection.State != ConnectionState.Open) throw new InvalidOperationException("Connection isn't open");
@@ -154,8 +154,8 @@ public class ClickHouseCommand : DbCommand, IDbCommand {
 
                 xText.Append(" VALUES");
 
-                await connection.Formatter.RunQuery(xText.ToString(), QueryProcessingStage.Complete, null, null, null, false, cToken);
-                var schema = await connection.Formatter.ReadSchema(cToken);
+                await connection.Formatter.RunQuery(xText.ToString(), QueryProcessingStage.Complete, null, null, null, false, cToken).ConfigureAwait(false);
+                var schema = await connection.Formatter.ReadSchema(cToken).ConfigureAwait(false);
                 if (insertParser.oneParam != null)
                 {
                     if (Parameters[insertParser.oneParam].Value is IBulkInsertEnumerable bulkInsertEnumerable)
@@ -204,15 +204,15 @@ public class ClickHouseCommand : DbCommand, IDbCommand {
                     }
                 }
 
-                await connection.Formatter.SendBlocks(new[] { schema }, cToken);
+                await connection.Formatter.SendBlocks(new[] { schema }, cToken).ConfigureAwait(false);
             }
             else
             {
-                await connection.Formatter.RunQuery(SubstituteParameters(CommandText), QueryProcessingStage.Complete, null, null, null, false, cToken);
+                await connection.Formatter.RunQuery(SubstituteParameters(CommandText), QueryProcessingStage.Complete, null, null, null, false, cToken).ConfigureAwait(false);
             }
 
             if (!readResponse) return;
-            await connection.Formatter.ReadResponse(cToken);
+            await connection.Formatter.ReadResponse(cToken).ConfigureAwait(false);
         }
         finally
         {

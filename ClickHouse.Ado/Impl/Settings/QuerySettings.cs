@@ -299,10 +299,10 @@ internal class QuerySettings {
 
     internal async Task Write(ProtocolFormatter formatter, CancellationToken cToken) {
         foreach (var settingValue in _settings) {
-            await formatter.WriteString(settingValue.Key, cToken);
-            await settingValue.Value.Write(formatter, cToken);
+            await formatter.WriteString(settingValue.Key, cToken).ConfigureAwait(false);
+            await settingValue.Value.Write(formatter, cToken).ConfigureAwait(false);
         }
 
-        await formatter.WriteString("", cToken);
+        await formatter.WriteString("", cToken).ConfigureAwait(false);
     }
 }

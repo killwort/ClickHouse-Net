@@ -37,7 +37,7 @@ internal class MapColumnType : ColumnType
 
     internal override async Task Read(ProtocolFormatter formatter, int rows, CancellationToken cToken)
     {
-        await _offsets.Read(formatter, rows, cToken);
+        await _offsets.Read(formatter, rows, cToken).ConfigureAwait(false);
         _outerRows = rows;
 
         var totalRows = _offsets.Data.Last();
@@ -46,8 +46,8 @@ internal class MapColumnType : ColumnType
             return;
         }
 
-        await _keyType.Read(formatter, (int)totalRows, cToken);
-        await _valueType.Read(formatter, (int)totalRows, cToken);
+        await _keyType.Read(formatter, (int)totalRows, cToken).ConfigureAwait(false);
+        await _valueType.Read(formatter, (int)totalRows, cToken).ConfigureAwait(false);
     }
 
     public override void ValueFromConst(Parser.ValueType val) => throw new NotSupportedException();
@@ -57,10 +57,10 @@ internal class MapColumnType : ColumnType
 
     public override async Task Write(ProtocolFormatter formatter, int rows, CancellationToken cToken)
     {
-        await _offsets.Write(formatter, rows, cToken);
+        await _offsets.Write(formatter, rows, cToken).ConfigureAwait(false);
         var totalRows = rows == 0 ? 0 : _offsets.Data.Last();
-        await _keyType.Write(formatter, (int)totalRows, cToken);
-        await _valueType.Write(formatter, (int)totalRows, cToken);
+        await _keyType.Write(formatter, (int)totalRows, cToken).ConfigureAwait(false);
+        await _valueType.Write(formatter, (int)totalRows, cToken).ConfigureAwait(false);
     }
 
     public override void ValueFromParam(ClickHouseParameter parameter)

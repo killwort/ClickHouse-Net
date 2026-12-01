@@ -21,14 +21,14 @@ internal class StringColumnType : ColumnType {
 
     internal override async Task Read(ProtocolFormatter formatter, int rows, CancellationToken cToken) {
         Data = new string[rows];
-        for (var i = 0; i < rows; i++) Data[i] = await formatter.ReadString(cToken);
+        for (var i = 0; i < rows; i++) Data[i] = await formatter.ReadString(cToken).ConfigureAwait(false);
     }
 
     public override string AsClickHouseType(ClickHouseTypeUsageIntent usageIntent) => "String";
 
     public override async Task Write(ProtocolFormatter formatter, int rows, CancellationToken cToken) {
         Debug.Assert(Rows == rows, "Row count mismatch!");
-        foreach (var d in Data) await formatter.WriteString(d, cToken);
+        foreach (var d in Data) await formatter.WriteString(d, cToken).ConfigureAwait(false);
     }
 
     public override void ValueFromConst(Parser.ValueType val) {

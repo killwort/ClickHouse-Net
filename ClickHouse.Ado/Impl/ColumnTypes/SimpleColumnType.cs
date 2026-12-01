@@ -26,7 +26,7 @@ internal class SimpleColumnType<T> : ColumnType where T : struct {
 
     internal override async Task Read(ProtocolFormatter formatter, int rows, CancellationToken cToken) {
         var itemSize = Marshal.SizeOf<T>();
-        var bytes = await formatter.ReadBytes(itemSize * rows, -1, cToken);
+        var bytes = await formatter.ReadBytes(itemSize * rows, -1, cToken).ConfigureAwait(false);
         Data = new T[rows];
         Buffer.BlockCopy(bytes, 0, Data, 0, itemSize * rows);
     }
@@ -49,7 +49,7 @@ internal class SimpleColumnType<T> : ColumnType where T : struct {
         var itemSize = Marshal.SizeOf<T>();
         var bytes = new byte[itemSize * rows];
         Buffer.BlockCopy(Data, 0, bytes, 0, itemSize * rows);
-        await formatter.WriteBytes(bytes, cToken);
+        await formatter.WriteBytes(bytes, cToken).ConfigureAwait(false);
     }
 
     public override void ValueFromConst(Parser.ValueType val) {

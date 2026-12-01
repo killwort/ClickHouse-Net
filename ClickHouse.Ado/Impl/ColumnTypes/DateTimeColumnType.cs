@@ -25,7 +25,7 @@ internal class DateTimeColumnType : DateColumnType {
 
     internal override async Task Read(ProtocolFormatter formatter, int rows, CancellationToken cToken) {
         var itemSize = Marshal.SizeOf<uint>();
-        var bytes = await formatter.ReadBytes(itemSize * rows, -1, cToken);
+        var bytes = await formatter.ReadBytes(itemSize * rows, -1, cToken).ConfigureAwait(false);
         var xdata = new uint[rows];
         Buffer.BlockCopy(bytes, 0, xdata, 0, itemSize * rows);
         Data = xdata.Select(x => UnixTimeBase.AddSeconds(x)).ToArray();
@@ -34,7 +34,7 @@ internal class DateTimeColumnType : DateColumnType {
     public override async Task Write(ProtocolFormatter formatter, int rows, CancellationToken cToken) {
         Debug.Assert(Rows == rows, "Row count mismatch!");
         foreach (var d in Data)
-            await formatter.WriteBytes(BitConverter.GetBytes((uint)(d - UnixTimeBase).TotalSeconds), cToken);
+            await formatter.WriteBytes(BitConverter.GetBytes((uint)(d - UnixTimeBase).TotalSeconds), cToken).ConfigureAwait(false);
     }
 
     public override string AsClickHouseType(ClickHouseTypeUsageIntent usageIntent) => "DateTime";

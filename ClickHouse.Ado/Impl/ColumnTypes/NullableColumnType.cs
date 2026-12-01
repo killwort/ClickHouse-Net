@@ -23,25 +23,25 @@ internal class NullableColumnType : ColumnType {
 
     public override async Task Write(ProtocolFormatter formatter, int rows, CancellationToken cToken) {
         Debug.Assert(Rows == rows, "Row count mismatch!");
-        await new SimpleColumnType<byte>(Nulls.Select(x => x ? (byte)1 : (byte)0).ToArray()).Write(formatter, rows, cToken);
-        await InnerType.Write(formatter, rows, cToken);
+        await new SimpleColumnType<byte>(Nulls.Select(x => x ? (byte)1 : (byte)0).ToArray()).Write(formatter, rows, cToken).ConfigureAwait(false);
+        await InnerType.Write(formatter, rows, cToken).ConfigureAwait(false);
     }
     
     public async Task WriteOnlyInner(ProtocolFormatter formatter, int rows, CancellationToken cToken) {
         Debug.Assert(Rows == rows, "Row count mismatch!");
-        await InnerType.Write(formatter, rows, cToken);
+        await InnerType.Write(formatter, rows, cToken).ConfigureAwait(false);
     }
 
     internal override async Task Read(ProtocolFormatter formatter, int rows, CancellationToken cToken) {
         var nullStatuses = new SimpleColumnType<byte>();
-        await nullStatuses.Read(formatter, rows, cToken);
+        await nullStatuses.Read(formatter, rows, cToken).ConfigureAwait(false);
         Nulls = nullStatuses.Data.Select(x => x != 0).ToArray();
-        await InnerType.Read(formatter, rows, cToken);
+        await InnerType.Read(formatter, rows, cToken).ConfigureAwait(false);
     }
     
     internal async Task ReadOnlyInner(ProtocolFormatter formatter, int rows, CancellationToken cToken) {
         Nulls = new bool[rows];
-        await InnerType.Read(formatter, rows, cToken);
+        await InnerType.Read(formatter, rows, cToken).ConfigureAwait(false);
     }
 
     public override void ValueFromConst(Parser.ValueType val) {

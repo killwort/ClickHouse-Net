@@ -29,7 +29,7 @@ internal class DateTime64ColumnType : DateColumnType {
 
     internal override async Task Read(ProtocolFormatter formatter, int rows, CancellationToken cToken) {
         var itemSize = Marshal.SizeOf<ulong>();
-        var bytes = await formatter.ReadBytes(itemSize * rows, -1, cToken);
+        var bytes = await formatter.ReadBytes(itemSize * rows, -1, cToken).ConfigureAwait(false);
         var xdata = new ulong[rows];
         Buffer.BlockCopy(bytes, 0, xdata, 0, itemSize * rows);
         var divisor = Math.Pow(10, -_precision);
@@ -40,7 +40,7 @@ internal class DateTime64ColumnType : DateColumnType {
         Debug.Assert(Rows == rows, "Row count mismatch!");
         var multiplier = Math.Pow(10, _precision);
         foreach (var d in Data)
-            await formatter.WriteBytes(BitConverter.GetBytes((ulong)((d - UnixTimeBase).TotalSeconds * multiplier)), cToken);
+            await formatter.WriteBytes(BitConverter.GetBytes((ulong)((d - UnixTimeBase).TotalSeconds * multiplier)), cToken).ConfigureAwait(false);
     }
 
     public override string AsClickHouseType(ClickHouseTypeUsageIntent usageIntent) {

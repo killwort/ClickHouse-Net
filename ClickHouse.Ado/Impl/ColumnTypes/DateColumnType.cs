@@ -29,7 +29,7 @@ internal class DateColumnType : ColumnType {
 
     internal override async Task Read(ProtocolFormatter formatter, int rows, CancellationToken cToken) {
         var itemSize = Marshal.SizeOf<ushort>();
-        var bytes = await formatter.ReadBytes(itemSize * rows, -1, cToken);
+        var bytes = await formatter.ReadBytes(itemSize * rows, -1, cToken).ConfigureAwait(false);
         var xdata = new ushort[rows];
         Buffer.BlockCopy(bytes, 0, xdata, 0, itemSize * rows);
         Data = xdata.Select(x => UnixTimeBase.AddDays(x)).ToArray();
@@ -40,7 +40,7 @@ internal class DateColumnType : ColumnType {
     public override async Task Write(ProtocolFormatter formatter, int rows, CancellationToken cToken) {
         Debug.Assert(Rows == rows, "Row count mismatch!");
         foreach (var d in Data)
-            await formatter.WriteBytes(BitConverter.GetBytes((ushort)(d - UnixTimeBase).TotalDays), cToken);
+            await formatter.WriteBytes(BitConverter.GetBytes((ushort)(d - UnixTimeBase).TotalDays), cToken).ConfigureAwait(false);
     }
 
     public override void ValueFromConst(Parser.ValueType val) {

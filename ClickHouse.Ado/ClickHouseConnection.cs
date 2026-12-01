@@ -119,9 +119,9 @@ public class ClickHouseConnection : DbConnection, IDbConnection {
 
     private async Task Connect(TcpClient client, string hostName, int port, CancellationToken cToken) {
 #if MODERN_CORE_FRAMEWORK
-        await client.ConnectAsync(hostName, port, cToken);
+        await client.ConnectAsync(hostName, port, cToken).ConfigureAwait(false);
 #else
-        await client.ConnectAsync(hostName, port);
+        await client.ConnectAsync(hostName, port).ConfigureAwait(false);
 #endif
         cToken.ThrowIfCancellationRequested();
         if (!client.Connected)
@@ -130,7 +130,7 @@ public class ClickHouseConnection : DbConnection, IDbConnection {
 
     /// <inheritdoc />
     public override async Task OpenAsync(CancellationToken cToken) {
-        await DialogueLock.WaitAsync(cToken);
+        await DialogueLock.WaitAsync(cToken).ConfigureAwait(false);
         try {
             if (_tcpClient != null) throw new InvalidOperationException("Connection already open.");
             _tcpClient = new TcpClient();
@@ -138,7 +138,7 @@ public class ClickHouseConnection : DbConnection, IDbConnection {
             _tcpClient.SendTimeout = ConnectionSettings.SocketTimeout;
             _tcpClient.ReceiveBufferSize = ConnectionSettings.BufferSize;
             _tcpClient.SendBufferSize = ConnectionSettings.BufferSize;
-            await Connect(_tcpClient, ConnectionSettings.Host, ConnectionSettings.Port, cToken);
+            await Connect(_tcpClient, ConnectionSettings.Host, ConnectionSettings.Port, cToken).ConfigureAwait(false);
             var netStream = new NetworkStream(_tcpClient.Client);
             if (ConnectionSettings.Encrypt) {
                 var sslStream = new SslStream(netStream, true, TlsServerCertificateValidationCallback);
@@ -147,12 +147,12 @@ public class ClickHouseConnection : DbConnection, IDbConnection {
                 authOptions.TargetHost = ConnectionSettings.Host;
                 if (TlsClientCertificate != null)
                     (authOptions.ClientCertificates ??= new X509CertificateCollection()).Add(TlsClientCertificate);
-                await sslStream.AuthenticateAsClientAsync(authOptions, cToken);
+                await sslStream.AuthenticateAsClientAsync(authOptions, cToken).ConfigureAwait(false);
 #else
                 if (TlsClientCertificate != null)
-                    await sslStream.AuthenticateAsClientAsync(ConnectionSettings.Host, new X509CertificateCollection { TlsClientCertificate }, SslProtocols.Tls12, false);
+                    await sslStream.AuthenticateAsClientAsync(ConnectionSettings.Host, new X509CertificateCollection { TlsClientCertificate }, SslProtocols.Tls12, false).ConfigureAwait(false);
                 else
-                    await sslStream.AuthenticateAsClientAsync(ConnectionSettings.Host, new X509CertificateCollection(), SslProtocols.Tls12, false);
+                    await sslStream.AuthenticateAsClientAsync(ConnectionSettings.Host, new X509CertificateCollection(), SslProtocols.Tls12, false).ConfigureAwait(false);
 #endif
                 _connectionStream = sslStream;
             } else {
@@ -164,7 +164,7 @@ public class ClickHouseConnection : DbConnection, IDbConnection {
             ci.PopulateEnvironment();
 
             Formatter = new ProtocolFormatter(this, _connectionStream, ci, ConnectionSettings.SocketTimeout);
-            await Formatter.Handshake(ConnectionSettings, cToken);
+            await Formatter.Handshake(ConnectionSettings, cToken).ConfigureAwait(false);
             _database = ConnectionSettings.Database;
         } finally {
             DialogueLock.Release();

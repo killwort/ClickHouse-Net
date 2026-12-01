@@ -21,7 +21,7 @@ internal class BooleanColumnType : ColumnType {
     internal override Type CLRType => typeof(bool);
 
     internal override async Task Read(ProtocolFormatter formatter, int rows, CancellationToken cToken) {
-        var bytes = await formatter.ReadBytes(rows, -1, cToken);
+        var bytes = await formatter.ReadBytes(rows, -1, cToken).ConfigureAwait(false);
         Data = new bool[rows];
         for (var i = rows - 1; i >= 0; i--)
             Data[i] = bytes[i] != 0;
@@ -34,7 +34,7 @@ internal class BooleanColumnType : ColumnType {
         var bytes = new byte[rows];
         for (var i = rows - 1; i >= 0; i--)
             bytes[i] = Data[i] ? (byte)1 : (byte)0;
-        await formatter.WriteBytes(bytes, cToken);
+        await formatter.WriteBytes(bytes, cToken).ConfigureAwait(false);
     }
 
     public override void ValueFromConst(Parser.ValueType val) {

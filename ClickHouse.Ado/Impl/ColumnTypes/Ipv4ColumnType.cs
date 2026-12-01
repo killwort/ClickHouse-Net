@@ -25,7 +25,7 @@ internal class Ipv4ColumnType : ColumnType {
         var itemSize = 4;
         var xdata = new IPAddress[rows];
         for (var i = 0; i < rows; i++) {
-            var bytes = await formatter.ReadBytes(itemSize, -1, cToken);
+            var bytes = await formatter.ReadBytes(itemSize, -1, cToken).ConfigureAwait(false);
             xdata[i] = new IPAddress(bytes);
         }
 
@@ -55,7 +55,7 @@ internal class Ipv4ColumnType : ColumnType {
         foreach (var d in Data) {
             var ipBytes = d.GetAddressBytes();
             Debug.Assert(ipBytes.Length == 4);
-            await formatter.WriteBytes(ipBytes, cToken);
+            await formatter.WriteBytes(ipBytes, cToken).ConfigureAwait(false);
         }
     }
 

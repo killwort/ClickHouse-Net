@@ -27,11 +27,11 @@ internal class EnumColumnType : ColumnType {
     internal override async Task Read(ProtocolFormatter formatter, int rows, CancellationToken cToken) {
         if (BaseSize == 8) {
             var vals = new SimpleColumnType<byte>();
-            await vals.Read(formatter, rows, cToken);
+            await vals.Read(formatter, rows, cToken).ConfigureAwait(false);
             Data = vals.Data.Select(x => (int)x).ToArray();
         } else if (BaseSize == 16) {
             var vals = new SimpleColumnType<short>();
-            await vals.Read(formatter, rows, cToken);
+            await vals.Read(formatter, rows, cToken).ConfigureAwait(false);
             Data = vals.Data.Select(x => (int)x).ToArray();
         } else {
             throw new NotSupportedException($"Enums with base size {BaseSize} are not supported.");
@@ -43,9 +43,9 @@ internal class EnumColumnType : ColumnType {
     public override async Task Write(ProtocolFormatter formatter, int rows, CancellationToken cToken) {
         Debug.Assert(Rows == rows, "Row count mismatch!");
         if (BaseSize == 8)
-            await new SimpleColumnType<byte>(Data.Select(x => (byte)x).ToArray()).Write(formatter, rows, cToken);
+            await new SimpleColumnType<byte>(Data.Select(x => (byte)x).ToArray()).Write(formatter, rows, cToken).ConfigureAwait(false);
         else if (BaseSize == 16)
-            await new SimpleColumnType<short>(Data.Select(x => (short)x).ToArray()).Write(formatter, rows, cToken);
+            await new SimpleColumnType<short>(Data.Select(x => (short)x).ToArray()).Write(formatter, rows, cToken).ConfigureAwait(false);
         else
             throw new NotSupportedException($"Enums with base size {BaseSize} are not supported.");
     }

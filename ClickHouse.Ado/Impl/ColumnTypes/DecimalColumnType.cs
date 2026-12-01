@@ -42,7 +42,7 @@ internal class DecimalColumnType : ColumnType {
             DataDouble = new double[rows];
         else
             DataDecimal = new decimal[rows];
-        var bytes = await formatter.ReadBytes(rows * _byteLength, -1, cToken);
+        var bytes = await formatter.ReadBytes(rows * _byteLength, -1, cToken).ConfigureAwait(false);
         if (_byteLength <= 8) {
             var exponent = (decimal)Math.Pow(10, (int)_precision);
             for (var i = 0; i < rows; i++)
@@ -82,8 +82,8 @@ internal class DecimalColumnType : ColumnType {
             foreach (var d in DataDecimal) {
                 var premultiplied = new BigInteger(d * exponent);
                 if (_byteLength == 4)
-                    await formatter.WriteBytes(BitConverter.GetBytes((int)premultiplied), cToken);
-                else if (_byteLength == 8) await formatter.WriteBytes(BitConverter.GetBytes((long)premultiplied), cToken);
+                    await formatter.WriteBytes(BitConverter.GetBytes((int)premultiplied), cToken).ConfigureAwait(false);
+                else if (_byteLength == 8) await formatter.WriteBytes(BitConverter.GetBytes((long)premultiplied), cToken).ConfigureAwait(false);
             }
         } else {
             if (_doubleFallback) {
@@ -93,7 +93,7 @@ internal class DecimalColumnType : ColumnType {
                     var filler = premultiplied < 0 ? (byte)0xff : (byte)0;
                     var bytes = premultiplied.ToByteArray();
                     for (var i = 0; i < _byteLength; i++)
-                        await formatter.WriteByte(i < bytes.Length ? bytes[i] : filler, cToken);
+                        await formatter.WriteByte(i < bytes.Length ? bytes[i] : filler, cToken).ConfigureAwait(false);
                 }
             } else {
                 var exponent = _precision <= 28 ? BigInteger.One : BigInteger.Pow(10, (int)_precision - 28);
@@ -103,7 +103,7 @@ internal class DecimalColumnType : ColumnType {
                     var filler = premultiplied < 0 ? (byte)0xff : (byte)0;
                     var bytes = premultiplied.ToByteArray();
                     for (var i = 0; i < _byteLength; i++)
-                        await formatter.WriteByte(i < bytes.Length ? bytes[i] : filler, cToken);
+                        await formatter.WriteByte(i < bytes.Length ? bytes[i] : filler, cToken).ConfigureAwait(false);
                 }
             }
         }

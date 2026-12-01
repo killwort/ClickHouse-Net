@@ -15,7 +15,7 @@ internal class NullColumnType : ColumnType {
     internal override Type CLRType => typeof(object);
 
     internal override async Task Read(ProtocolFormatter formatter, int rows, CancellationToken cToken) {
-        await new SimpleColumnType<byte>().Read(formatter, rows, cToken);
+        await new SimpleColumnType<byte>().Read(formatter, rows, cToken).ConfigureAwait(false);
         _rows = rows;
     }
 
@@ -25,7 +25,7 @@ internal class NullColumnType : ColumnType {
 
     public override async Task Write(ProtocolFormatter formatter, int rows, CancellationToken cToken) {
         Debug.Assert(Rows == rows, "Row count mismatch!");
-        await new SimpleColumnType<byte>(new byte[rows]).Write(formatter, rows, cToken);
+        await new SimpleColumnType<byte>(new byte[rows]).Write(formatter, rows, cToken).ConfigureAwait(false);
     }
 
     public override void ValueFromParam(ClickHouseParameter parameter) { }

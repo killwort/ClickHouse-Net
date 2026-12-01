@@ -165,8 +165,8 @@ public class ClickHouseDataReader : DbDataReader, IDataReader, IDisposable {
 #if CORE_FRAMEWORK
     /// <inheritdoc />
     public override async ValueTask DisposeAsync() {
-        await base.DisposeAsync();
-        await CloseAsync();
+        await base.DisposeAsync().ConfigureAwait(false);
+        await CloseAsync().ConfigureAwait(false);
     }
 #endif
     /// <inheritdoc />
@@ -187,7 +187,7 @@ public class ClickHouseDataReader : DbDataReader, IDataReader, IDisposable {
 #endif
         async Task CloseAsync() {
         if (_currentBlock != null && _clickHouseConnection != null)
-            await _clickHouseConnection.Formatter.ReadResponse(new CancellationTokenSource(TimeSpan.FromSeconds(1)).Token);
+            await _clickHouseConnection.Formatter.ReadResponse(new CancellationTokenSource(TimeSpan.FromSeconds(1)).Token).ConfigureAwait(false);
         if (_clickHouseConnection != null && (_behavior & CommandBehavior.CloseConnection) != 0)
             _clickHouseConnection.Close();
         _clickHouseConnection?.DialogueLock.Release();
@@ -199,7 +199,7 @@ public class ClickHouseDataReader : DbDataReader, IDataReader, IDisposable {
         _currentRow = -1;
 
         try {
-            _currentBlock = await _clickHouseConnection.Formatter.ReadBlock(cToken);
+            _currentBlock = await _clickHouseConnection.Formatter.ReadBlock(cToken).ConfigureAwait(false);
         } catch {
             _currentBlock = null;
             throw;
